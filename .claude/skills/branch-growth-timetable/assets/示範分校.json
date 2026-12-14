@@ -2,6 +2,8 @@
   "branch": "海灣示範分校（模擬）",
   "year": 2027,
   "asOf": "2026-12-14",
+  "revenueTarget": 1700000,
+  "firstHalfRevenueShare": 0.48,
   "sources": [
     "本套件合成示範，非分校正式數字",
     "2026 年統一甄試卷使用說明"

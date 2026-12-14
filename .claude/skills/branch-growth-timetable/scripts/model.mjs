@@ -6,7 +6,14 @@ const isPresent = x => x !== null && x !== undefined;
 const sum = (xs) => xs.reduce((total,n)=>total+n,0);
 const validTime = s => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s);
 const week = new Set(["一","二","三","四","五","六","日"]);
-const terms = new Set(["已確認","有意願","待確認","不續任"]);
+const terms = new Set(["已確認","有意願","待確認","未指定","不續任"]);
+const staffActions = {
+  "已確認":"",
+  "有意願":"確認續任與排班",
+  "待確認":"確認任課或排替代老師",
+  "未指定":"指定任課老師",
+  "不續任":"安排替代老師與原生交接"
+};
 const issues = (code,message) => { throw new Error(code+" "+message); };
 
 function classRecord(row) {
@@ -34,17 +41,15 @@ function classRecord(row) {
   const blocks = [
     missing ? "現況人次或上限缺漏" : "",
     over ? "現有人次超過上限" : "",
-    staffing==="不續任" ? "先確認既有學生承接" : "",
     sessions.length===0 ? "上課星期與時段待補" : "",
     row.holdReason?.trim() || "",
   ].filter(Boolean);
   const placement=row.placement?.trim() || "";
   const placementVerified=row.placementVerified===true && !!placement && !!row.placementSource?.trim();
-  const confirmed = staffing==="已確認" && placementVerified && row.scheduleVerified===true;
+  const confirmed = placementVerified && row.scheduleVerified===true;
   const status=blocks.length || vacancies===0 ? "暫停補位" : confirmed ? readinessOrder[0] : readinessOrder[1];
   const followUp=blocks.length ? blocks.join("、") :
     vacancies===0 ? "現有班已滿" : [
-      staffing!=="已確認" ? "確認師資與續開" : "",
       !placementVerified ? "核對程度／科目" : "",
       row.scheduleVerified!==true ? "核對全部時段／教室" : "",
       !isPresent(row.demandCap) ? "補位數為席次試算，需求待核" : ""
@@ -53,6 +58,7 @@ function classRecord(row) {
     code,name:row.name.trim(),course:row.course??"",enrolled:row.enrolled??null,capacity:row.capacity??null,
     vacancies,annualFee:row.annualFee??null,
     placement,placementVerified,placementSource:row.placementSource??"",staffing,status,followUp,
+    staffingFollowUp:[staffActions[staffing],row.staffingFollowUp?.trim()].filter(Boolean).join("、"),
     timeText:sessions.map(s=>"週"+s.day+" "+s.start+"–"+s.end).join(" ／ "),
     limit:status==="暫停補位"?0:Math.min(vacancies,row.demandCap??vacancies),
     demandCap:row.demandCap??null, notes:row.notes??"", proposals:row.proposals
@@ -91,6 +97,12 @@ export function buildPlan(input) {
   if(!Array.isArray(targets)||targets.length!==3||targets.some((n,i)=>!Number.isFinite(n)||n<=0||n>1||(i>0&&n<=targets[i-1]))) issues("資料","請提供三個遞增目標率，範圍大於 0 且不超過 1");
   const months=input.achievementMonths??[12,12,12];
   if(!Array.isArray(months)||months.length!==3||months.some(m=>!isWhole(m)||m<1||m>12)) issues("資料","達標月必須是 1–12");
+  const revenueTarget=input.revenueTarget??null;
+  if(revenueTarget!==null && (!isWhole(revenueTarget)||revenueTarget===0)) issues("資料","公司年度營收目標必須為正整數或留空");
+  const firstHalfRevenueShare=input.firstHalfRevenueShare??null;
+  if(firstHalfRevenueShare!==null && (!Number.isFinite(firstHalfRevenueShare)||firstHalfRevenueShare<0||firstHalfRevenueShare>1)) {
+    issues("資料","上半年營收比重必須為 0 到 1 的數值或留空");
+  }
   const rows=input.classes.map(classRecord);
   if(new Set(rows.map(r=>r.code)).size!==rows.length) issues("班級","代碼重複，請用同名班的時段或原始識別碼區分");
   const complete=rows.every(row=>row.vacancies!==null);
@@ -108,6 +120,6 @@ export function buildPlan(input) {
     if(complete) plan.forEach((counts,i)=>{if(sum(counts)>needs[i])issues("配置","情境 "+(i+1)+" 配置超過目標淨增");});
   }
   rows.forEach((r,i)=>{r.planned=plan.map(counts=>counts[i]);});
-  return {branch:input.branch.trim(),year:input.year,asOf:input.asOf,sources:input.sources,targets,months,rows,complete};
+  return {branch:input.branch.trim(),year:input.year,asOf:input.asOf,sources:input.sources,targets,months,rows,complete,revenueTarget,firstHalfRevenueShare};
 }
 
