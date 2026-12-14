@@ -1,0 +1,121 @@
+{
+  "branch": "海灣示範分校（模擬）",
+  "year": 2027,
+  "asOf": "2026-12-14",
+  "sources": [
+    "本套件合成示範，非分校正式數字",
+    "2026 年統一甄試卷使用說明"
+  ],
+  "classes": [
+    {
+      "id": "C01",
+      "name": "國小 P5 小組",
+      "course": "國小小組",
+      "enrolled": 6,
+      "capacity": 8,
+      "sessions": [
+        {
+          "day": "二",
+          "start": "18:30",
+          "end": "20:00"
+        },
+        {
+          "day": "五",
+          "start": "18:30",
+          "end": "20:00"
+        }
+      ],
+      "staffing": "已確認",
+      "placement": "P5",
+      "placementVerified": true,
+      "placementSource": "示範的分校課綱",
+      "scheduleVerified": true,
+      "annualFee": 57000
+    },
+    {
+      "id": "C02",
+      "name": "初級英檢小組",
+      "course": "國中小組",
+      "enrolled": 3,
+      "capacity": 10,
+      "sessions": [
+        {
+          "day": "六",
+          "start": "09:00",
+          "end": "12:00"
+        }
+      ],
+      "staffing": "有意願",
+      "placement": "初級英檢班，P6 待核",
+      "annualFee": 57600
+    },
+    {
+      "id": "C03",
+      "name": "高二 A",
+      "course": "高中小組",
+      "enrolled": 15,
+      "capacity": 15,
+      "sessions": [
+        {
+          "day": "五",
+          "start": "18:30",
+          "end": "21:30"
+        }
+      ],
+      "staffing": "已確認",
+      "placement": "高二 A",
+      "placementVerified": true,
+      "placementSource": "示範的分校課綱",
+      "scheduleVerified": true,
+      "annualFee": 59800
+    },
+    {
+      "id": "C04",
+      "name": "國一國文",
+      "course": "國中小組",
+      "enrolled": 2,
+      "capacity": 10,
+      "sessions": [
+        {
+          "day": "六",
+          "start": "09:00",
+          "end": "11:00"
+        }
+      ],
+      "staffing": "不續任",
+      "placement": "國文",
+      "annualFee": 57600
+    }
+  ],
+  "coverage": [
+    {
+      "grade": "小四｜依年資選卷",
+      "route": "Level 4 得 80 分以上編 P5。",
+      "classIds": [
+        "C01"
+      ],
+      "issue": "P1～P4 的本校課程對照待核。"
+    },
+    {
+      "grade": "小五～小六｜Level 3／4",
+      "route": "Level 3 或 Level 4 按年資選卷。依級別配班。",
+      "classIds": [
+        "C01"
+      ],
+      "issue": "級別、週二及週五時段都吻合才能補入。"
+    },
+    {
+      "grade": "小五～小六｜Level 6",
+      "route": "符合資格且聽讀 99 以下複試 Level 4 或優階上，100–149 優階下。",
+      "issue": "初級英檢現班還要核對實際級別。"
+    },
+    {
+      "grade": "高二",
+      "route": "依統甄年級與級別核對。",
+      "classIds": [
+        "C03"
+      ],
+      "issue": "現班滿額，保留有相符科目與時段的需求。"
+    }
+  ]
+}
